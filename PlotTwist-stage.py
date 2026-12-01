@@ -36,6 +36,106 @@ RAUNCHY_PROMPTS = [
     "You can turn any awkward silence into sexual tension",
     "You have a perfect ass in every pair of jeans",
     "You can delete one drunk text from everyone's memory",
+    "You get a standing ovation every time you leave a room",
+    "You can make any outfit fit exactly how you want",
+    "You get a free drink every time someone flirts with you",
+    "You can make your crush text first",
+    "You get a personal assistant who handles all your awkward conversations",
+    "You can make any party end exactly when you want to go home",
+    "You can pull off a dramatic entrance anywhere",
+    "You get one night in a hotel suite you could never afford",
+    "You always know when someone is lying about their height",
+    "You get to pick the song that plays whenever you enter a room",
+    "You can talk your way into any VIP section",
+    "You get the last word in every breakup",
+    "You can skip to the good part of any date",
+    "You look hot in every security camera recording",
+    "You can make any bartender remember your order",
+    "You get paid every time somebody overshares with you",
+    "You can turn a bad first date into a great story",
+    "You get invited to every afterparty",
+    "You can make your voice sound sexy on command",
+    "You finally get back everything you left at your ex’s place",
+    "You can find out exactly why someone unfollowed you",
+    "You can erase one bad decision from history",
+    "You get a free makeover from a celebrity stylist",
+    "You can make your hangover disappear instantly",
+    "You get to write your own Wikipedia page",
+    "You can make any bed feel like a five-star hotel bed",
+    "You get a million dollars for giving up your worst habit",
+    "You never have to make small talk again",
+    "You can get a refund for any date that wasted your time",
+    "You get to be the hot one in every group photo",
+    "You can summon a getaway car with a whistle",
+    "You can make anyone forget the last thing you said",
+    "You always know whether a compliment is sincere",
+    "You can get a job offer just by walking into the building",
+    "You can tell whether someone actually washed their hands",
+    "You get a week of paid vacation whenever you get dumped",
+    "You can make any restaurant serve breakfast at midnight",
+    "You can make a room go silent by raising one eyebrow",
+    "You win the lottery with numbers you picked while drunk",
+    "You can make your trashiest outfit look like high fashion",
+    "You get a secret door in your house that leads to your favorite bar",
+    "You can convince any DJ to play your request",
+    "You get front-row seats to any event",
+    "You can make a parking ticket disappear by crying",
+    "You get free therapy from someone who already knows the whole story",
+    "You can borrow any celebrity’s confidence for an hour",
+    "You get to approve the story everyone tells about how you met",
+    "You can turn any group chat argument into a cash settlement",
+    "You get a paid sponsorship for whatever you’re doing right now",
+    "You can exchange one shitty memory for a really good nap",
+    "You can make anyone give you a straight answer",
+    "You get a free tattoo from the best artist in town",
+    "You can have any package delivered in sixty seconds",
+    "You get to give your younger self one piece of advice",
+    "You can make anyone say the quiet part out loud",
+    "You get a trophy for something nobody else knows you did",
+    "You can get a table for six without a reservation",
+    "You always pick the fastest line at the airport",
+    "You get to cancel any plan by clapping twice",
+    "You can make any landlord lower the rent",
+    "You can tell if somebody is about to kiss you",
+    "You get a professional hype person for your next big decision",
+    "You can get your money back on every questionable online purchase",
+    "You get to shut down gossip about yourself with one sentence",
+    "You never have to see your neighbor while taking out the trash",
+    "You get paid royalties every time someone says your name",
+    "You can get any snoring person to roll over from across the room",
+    "You can get the truth about what happened at the bachelor party",
+    "You can turn any closet into a walk-in closet",
+    "You can leave any restaurant without waiting for the check",
+    "You get to name the person of the year",
+    "You can instantly recognize someone you matched with three years ago",
+    "You get backstage access to your favorite show",
+    "You can make any karaoke song sound incredible",
+    "You get to read all the notes people wrote about you in high school",
+    "You can get anyone’s password hint by looking them in the eye",
+    "You get a free moving crew every time you leave a bad relationship",
+    "You can call in one favor from everyone you’ve ever flirted with",
+    "You can tell how a date will go from their first text",
+    "You get a flawless fake tan every time",
+    "You can make any outfit look like it cost a thousand dollars",
+    "You get to choose the host of your own roast",
+    "You can hear what people say the second you leave the room",
+    "You get to attend your own funeral in disguise",
+    "You can get any phone call over with in thirty seconds",
+    "You can fire someone from the group chat",
+    "You get an apology from the person who owes you one",
+    "You can get a free upgrade by saying “we’re celebrating.”",
+    "You get to pick who sits next to you on every flight",
+    "You can delete any photo by pointing at it",
+    "You always find a bathroom before it becomes an emergency",
+    "You can trade your worst first impression for a do-over",
+    "You get to pick a stranger to negotiate your next raise",
+    "You can make somebody’s autocorrect snitch on them",
+    "You never accidentally unmute yourself again",
+    "You get paid to stay home in your underwear",
+    "You can make one rumor about yourself come true",
+    "You get to see the deleted scenes from your own life",
+    "You can turn your most embarrassing moment into a tax deduction",
+    "You get everything you put on your vision board",
 ]
 TWISTS = [
     "someone is microwaving fish", "a goose is chasing you",
@@ -109,6 +209,106 @@ RAUNCHY_TWISTS = [
     "your date is rating your dirty talk on a ten-point scale",
     "your landlord is calling the condom on the smoke detector an unauthorized renovation",
     "the person you're flirting with is eating a hard-boiled egg between kisses",
+    "the safeword is “per my last email.”",
+    "your ex gets a producer credit",
+    "the whole thing gets reviewed on Yelp",
+    "a man in cargo shorts explains the rules to you twice",
+    "the audience can vote to make it worse",
+    "you have to Venmo somebody’s dad first",
+    "you have to say “mommy” into a microphone to activate it",
+    "everyone gets a receipt with your full legal name on it",
+    "there’s a two-drink minimum and both drinks are warm milk",
+    "someone asks if you’re old enough to be doing that, then offers you a senior discount",
+    "the only available outfit is a wet pair of jeans",
+    "it gets introduced at brunch as “your little thing.”",
+    "there’s a live reaction cam pointed at your ass",
+    "the dress code is “court-appropriate slutty.”",
+    "the person running it keeps saying “that’s how we did it in the Navy.”",
+    "someone from HR asks if you have an extra pair of underwear",
+    "your mom gets a push notification titled “She did it again.”",
+    "the price goes up every time you say “daddy.”",
+    "they make you take your shoes and one eyebrow off",
+    "somebody keeps pronouncing your name like a medication",
+    "you have to explain why you brought lube to a dry event",
+    "you’re sponsored by generic yeast infection cream",
+    "an old man says “that used to be my thing” and refuses to elaborate",
+    "the stripper you hired turns out to be a very thorough tax professional",
+    "the only person allowed to clap is the guy you ghosted",
+    "somebody’s phone connects to Bluetooth at the worst possible second",
+    "you get booed for making eye contact",
+    "a voice from the ceiling says “we talked about this.”",
+    "the backup plan is legally considered a second marriage",
+    "the “skip intro” button makes it start over",
+    "they insist the sex swing is “an accessibility feature.”",
+    "you have to announce it in your customer service voice",
+    "your priest says “again?” before you finish explaining",
+    "your landlord describes it as “normal wear and tear.”",
+    "the group chat demands an unedited timestamped video",
+    "somebody’s plus-one turns out to be their divorce lawyer",
+    "there’s a mandatory urine sample and no bathroom",
+    "it comes with a sash that says “IT’S COMPLICATED.”",
+    "someone asks if it’s your first time, and the room laughs before you answer",
+    "there’s a complimentary photographer who specializes in mugshots",
+    "the entire staff calls you by your old screen name",
+    "somebody bangs on the wall and yells “use your words.”",
+    "the consent form includes a little drawing of a horse nobody can explain",
+    "the only thing in the goodie bag is a single loose birth control pill",
+    "the guy who definitely wasn’t invited brought a ring light",
+    "a bouncer calls it “repeat offender behavior.”",
+    "you have to provide three professional references and one booty call",
+    "a coupon printer keeps spitting out paternity tests",
+    "your phone autocorrects “thank you” to “please finish.”",
+    "it comes with a wristband that says “I MAKE IT WEIRD.”",
+    "somebody says “we can fix that in post” while looking directly at you",
+    "the final price includes a $40 audacity fee",
+    "someone submits it to a church raffle",
+    "there’s a man in the corner holding your bra like a lost-and-found item",
+    "nobody can proceed until someone admits who farted",
+    "you can only do it in a Bass Pro Shops parking lot",
+    "it pauses every six minutes for a mattress ad",
+    "a bartender quietly slides you a glass of water and a business card for mediation",
+    "someone from your hometown calls it “a cry for help” on Facebook",
+    "you have to hold it together while somebody peels off a wet Band-Aid",
+    "your dad puts it on the fridge",
+    "your reward arrives in a bag marked “EVIDENCE.”",
+    "someone keeps moaning with the confidence of a person who’s never been shushed",
+    "you have to share the credit with a man who says “hubby” about himself",
+    "the guest of honor is whoever leaked the screenshots",
+    "the whole time, a baby monitor is picking up two adults discussing alimony",
+    "someone says “let’s unpack that” and produces a folding table",
+    "the applause sign lights up while you’re still pulling your pants up",
+    "there are two identical doors marked “AFTERCARE” and “ACCOUNTING.”",
+    "your emergency contact hangs up as soon as they hear your voice",
+    "you have to explain the stain to a woman named Barb",
+    "somebody already told the waiter it was your first time",
+    "the terms and conditions refer to you as “the squeaky party.”",
+    "the grand prize is a gift card with $1.73 on it",
+    "a man in a robe asks if you’re emotionally ready for the deluxe package",
+    "your grandma says she’s seen better and has the Polaroids to prove it",
+    "the judge awards custody of your dignity to the other party",
+    "an intern asks if everyone can do it again for the vertical video",
+    "the guy with the clipboard calls your underwear “a scheduling conflict.”",
+    "a small dog humps your leg with the focus of an Olympic athlete",
+    "you have to pose for a photo with the item they removed",
+    "it gets described in the minutes as “the incident with the towel.”",
+    "a lady in a headset whispers “save it for the reunion.”",
+    "somebody brings a charcuterie board to what is clearly a confrontation",
+    "you have to apologize to a folding chair before you can leave",
+    "everything smells faintly of ass and buttered popcorn",
+    "you find out “open bar” was somebody’s nickname",
+    "your ex’s new partner asks if you can show them how you did it",
+    "the smoke machine only works when you say something regrettable",
+    "the person in charge says “no teeth” with zero context",
+    "an entire bowling league has money riding on how long you last",
+    "they keep the panties and validate your parking",
+    "your performance review is just a long sigh and the word “enthusiastic.”",
+    "it’s hosted by two people who are actively breaking up",
+    "someone blows an air horn every time you say “I can explain.”",
+    "the bartender keeps a running tab labeled “Daddy Issues.”",
+    "your reward comes wrapped in the underwear you lost in 2019",
+    "somebody yells “use the other hole” and everyone turns toward you",
+    "you have to go back inside and ask for your dignity at the front desk",
+    "your choices are “take a bow” and “explain the rash.”",
 ]
 CONNECTORS = [
     ", but ", " only when ", " as long as ",
@@ -400,6 +600,73 @@ button.option[aria-pressed=true] { background: var(--mint); border-color: var(--
   .grid { grid-template-columns: 1fr; }
   .grid section { padding: 12px; }
   .menu-actions button { flex-grow: 1; }
+}
+
+.result-splash {
+  text-align: center;
+  padding: clamp(18px, 5vw, 48px);
+  border: 2px solid var(--gold);
+  border-radius: 24px;
+  background: radial-gradient(ellipse at top, #48285f, #21152f 70%);
+  color: #fff7e6;
+}
+.result-splash h2 { margin: 0.3em 0 0.65em; overflow-wrap: anywhere; }
+.result-label {
+  color: var(--gold);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+}
+.winning-card {
+  margin: 16px auto;
+  max-width: 42rem;
+  padding: clamp(14px, 4vw, 28px);
+  border: 4px solid var(--gold);
+  border-radius: 18px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 10px 0 #100917, 0 18px 34px #0c0615;
+  animation: winner-pop 560ms cubic-bezier(.19,.9,.32,1.22) both;
+}
+.winning-card .result-label { color: var(--ink); margin-top: 0; }
+.winning-card blockquote { margin: 0; font-size: clamp(1.25rem, 4vw, 2rem); font-weight: 800; }
+.result-splash details { margin-top: 24px; }
+.result-splash summary { cursor: pointer; }
+.final-splash {
+  background:
+    radial-gradient(circle, #ffc35d 2px, transparent 3px) 12px 8px / 53px 67px,
+    radial-gradient(circle, #e8a6ff 2px, transparent 3px) 30px 35px / 71px 79px,
+    radial-gradient(ellipse at top, #5b326b, #21152f 72%);
+  animation: winner-pop 500ms ease-out both;
+}
+.champion-name {
+  display: block;
+  color: var(--gold);
+  font-size: clamp(2.25rem, 9vw, 5rem);
+  font-weight: 950;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+.champion-score { font-size: 1.5rem; font-weight: 800; text-shadow: 0 2px #21152f; }
+.standings { list-style: none; padding: 0; max-width: 34rem; margin-inline: auto; text-align: left; }
+.standings li {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #30203d;
+  overflow-wrap: anywhere;
+}
+.standing-place { color: var(--gold); font-weight: 800; }
+@keyframes winner-pop {
+  from { opacity: 0; transform: translateY(24px) scale(.87); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .winning-card, .final-splash { animation: none; }
 }
 </style>
 <main><h1>Plot Twist</h1><div id="game"></div><p id="error" role="alert"></p></main>
@@ -708,7 +975,7 @@ function showSettings() {
   const panel = add('section', '');
   button(soundEnabled ? 'Mute sound' : 'Enable sound', toggleSound, panel);
   showVoiceControls(panel);
-  const label = add('label', 'Raunchy cards ', panel);
+  const label = add('label', 'Raunchy prompts & chaos cards ', panel);
   const option = add('input', '', label);
   option.type = 'checkbox';
   option.style.display = 'inline-block';
@@ -774,7 +1041,7 @@ function render() {
     }
     return;
   }
-  if (!['reveal', 'finished'].includes(state.phase)) add('h2', state.prompt);
+  if (['pick', 'vote'].includes(state.phase)) add('h2', state.prompt);
   if (state.phase === 'pick') {
     add('p', state.submitted + ' of ' + state.players.length + ' locked in');
     if (state.host) renderSubmissionStack();
@@ -820,25 +1087,79 @@ function render() {
     face.className = 'reveal-face reveal-answer';
     return;
   }
-  if (state.phase !== 'finished') state.entries.forEach(entry => {
-    const tile = add('section', entry.text);
-    if (state.phase === 'vote' && state.playing && !state.voted && !entry.own)
-      button('Vote for this', () => request('vote', {entry:entry.id}), tile);
-    if (state.phase === 'scores')
-      add('p', entry.name + ' · +' + entry.points + (entry.points === Math.max(...state.entries.map(e => e.points)) ? ' · Round winner' : ''), tile);
-  });
-  if (['scores','finished'].includes(state.phase)) {
-    const ranking = [...state.players].sort((a,b) => b.score - a.score);
-    if (state.phase === 'finished')
-      add('h2', 'Winner' + (ranking[0].score === ranking[1].score ? 's' : '') + ' · ' +
-        ranking.filter(p => p.score === ranking[0].score).map(p => p.name).join(', '));
-    add('h2', 'Scoreboard');
-    ranking.forEach(p => add('p', p.name + ' · ' + p.score));
-    if (state.solo && state.phase === 'finished')
-      button('Play Solo Again', () => request('solo', {raunchy: raunchyPreference}));
-    if (state.host && state.phase === 'scores')
-      button(state.round === state.total_rounds ? 'Show final results' : 'Next round', () => request('next'));
+  if (state.phase === 'vote') {
+    state.entries.forEach(entry => {
+      const tile = add('section', entry.text);
+      if (state.playing && !state.voted && !entry.own)
+        button('Vote for this', () => request('vote', {entry:entry.id}), tile);
+    });
+    return;
   }
+  if (state.phase === 'scores') {
+    renderRoundResults();
+    return;
+  }
+  if (state.phase === 'finished') renderFinalResults();
+}
+
+function resultSplash(label, heading) {
+  const splash = add('section', '');
+  splash.className = 'result-splash';
+  splash.setAttribute('aria-labelledby', 'result-heading');
+  splash.setAttribute('aria-live', 'polite');
+  add('p', label, splash).className = 'result-label';
+  add('h2', heading, splash).id = 'result-heading';
+  return splash;
+}
+
+function renderRoundResults() {
+  const topVotes = Math.max(...state.entries.map(entry => entry.points));
+  const winners = state.entries.filter(entry => entry.points === topVotes);
+  const splash = resultSplash('Round ' + state.round + ' of ' + state.total_rounds,
+    winners.length === 1 ? winners[0].name + ' wins the round!' : 'It’s a tie!');
+  winners.forEach(entry => {
+    const tile = add('article', '', splash);
+    tile.className = 'winning-card';
+    add('p', entry.name + ' · ' + voteLabel(entry.points), tile).className = 'result-label';
+    add('blockquote', entry.text, tile);
+  });
+  const tally = add('details', '', splash);
+  add('summary', 'See all cards and votes', tally);
+  [...state.entries].sort((a, b) => b.points - a.points).forEach(entry => {
+    add('p', entry.name + ' · ' + voteLabel(entry.points) + ' — ' + entry.text, tally);
+  });
+  if (state.host)
+    button(state.round === state.total_rounds ? 'Show final results' : 'Next round', () => request('next'));
+}
+
+function voteLabel(count) {
+  return count + (count === 1 ? ' vote' : ' votes');
+}
+
+function renderFinalResults() {
+  const ranking = [...state.players].sort((a, b) => b.score - a.score);
+  const topScore = ranking[0].score;
+  const winners = ranking.filter(player => player.score === topScore);
+  const splash = resultSplash('Final results', winners.length === 1 ? 'Plot Twist Champion' : 'Plot Twist Co-Champions');
+  splash.classList.add('final-splash');
+  winners.forEach(player => add('strong', player.name, splash).className = 'champion-name');
+  add('p', topScore + (topScore === 1 ? ' point' : ' points'), splash).className = 'champion-score';
+
+  const standings = add('ol', '', splash);
+  standings.className = 'standings';
+  let place = 1;
+  ranking.forEach((player, index) => {
+    if (index && player.score < ranking[index - 1].score) place = index + 1;
+    if (place === 1) return;
+    const row = add('li', '', standings);
+    row.value = place;
+    const ordinal = new Intl.PluralRules('en', {type: 'ordinal'}).select(place);
+    const suffix = {one: 'st', two: 'nd', few: 'rd', other: 'th'}[ordinal];
+    add('span', place + suffix, row).className = 'standing-place';
+    add('strong', player.name, row);
+    add('span', player.score + (player.score === 1 ? ' point' : ' points'), row);
+  });
+  if (state.solo) button('Play Solo Again', () => request('solo', {raunchy: raunchyPreference}));
 }
 render();
 refresh();
@@ -887,6 +1208,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, *args):
         pass
+
+
+if __name__ == "__main__":
+    print("Plot Twist with narrator voices: open http://localhost:8000", flush=True)
+    ThreadingHTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
+
 
 
 if __name__ == "__main__":
