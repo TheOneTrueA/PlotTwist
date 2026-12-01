@@ -328,7 +328,7 @@ CONNECTORS = [
 ]
 ROUNDS_PER_GAME = 5
 DISCARDS_PER_ROUND = 3
-WRITE_IN_CHANCE = 0.25
+WRITE_IN_CHANCE = 0.50
 WRITE_IN_LIMIT = 160
 rooms = {}
 lock = threading.Lock()
@@ -747,6 +747,15 @@ button.option[aria-pressed=true] { background: var(--mint); border-color: var(--
   .winning-card, .final-splash { animation: none; }
   .confetti { display: none; }
 }
+.volume-setting {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  align-items: center;
+  margin: 12px 0;
+}
+.volume-setting input { grid-row: 2; width: 100%; margin: 0; accent-color: var(--mint); }
+.volume-setting span:last-child { grid-row: 2; min-width: 3ch; text-align: right; }
 </style>
 <main><h1>Plot Twist</h1><div id="game"></div><p id="error" role="alert"></p></main>
 <script>
@@ -782,6 +791,7 @@ async function request(action, fields = {}) {
       sessionStorage.removeItem('plot-twist');
       session = state = snapshot = card = connector = undefined;
       settingsOpen = false;
+      syncAudioLevels();
       render();
     } else if (result.token) {
       settingsOpen = false;
@@ -796,7 +806,48 @@ async function request(action, fields = {}) {
   } catch (failure) { error.textContent = failure.message; }
   finally { busy = false; refresh(); }
 }
-let audio, soundEnabled = false;
+let audio, effectsBus, musicBus, musicTimer, musicStep = 0, soundEnabled = false;
+const volumeSettings = [
+  ['music', 'Background music', 18],
+  ['effects', 'Sound effects & victory fanfare', 65],
+  ['narrator', 'Narrator volume', 85],
+];
+const volumes = Object.fromEntries(volumeSettings.map(([key, , fallback]) => {
+  const saved = localStorage.getItem('plot-twist-volume-' + key);
+  const value = saved === null ? fallback : Number(saved);
+  return [key, Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : fallback];
+}));
+const musicChords = [
+  [48, 55, 59, 64], [45, 52, 55, 60], [41, 48, 52, 57], [43, 50, 55, 59],
+];
+function syncAudioLevels() {
+  if (!audio) return;
+  const quiet = ['reveal', 'scores', 'finished'].includes(state?.phase);
+  effectsBus.gain.setTargetAtTime(soundEnabled ? volumes.effects / 100 : 0, audio.currentTime, 0.02);
+  musicBus.gain.setTargetAtTime(soundEnabled && !quiet ? volumes.music / 100 : 0, audio.currentTime, 0.08);
+}
+function playTone(bus, frequency, start, duration, peak, waveform) {
+  const tone = audio.createOscillator();
+  const envelope = audio.createGain();
+  tone.type = waveform;
+  tone.frequency.value = frequency;
+  envelope.gain.setValueAtTime(0, start);
+  envelope.gain.linearRampToValueAtTime(peak, start + 0.018);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+  tone.connect(envelope).connect(bus);
+  tone.start(start);
+  tone.stop(start + duration);
+}
+function playMusicPhrase() {
+  if (!soundEnabled || audio.state !== 'running' || !volumes.music ||
+      ['reveal', 'scores', 'finished'].includes(state?.phase)) return;
+  const chord = musicChords[musicStep++ % musicChords.length];
+  chord.forEach((note, index) => {
+    const frequency = 440 * 2 ** ((note - 69) / 12);
+    playTone(musicBus, frequency, audio.currentTime + index * 0.52, 1.2, 0.075, 'sine');
+  });
+}
+
 const cues = {
   pick: [392, 523],
   reveal: [220, 660],
@@ -807,31 +858,41 @@ const cues = {
 function playCue(cue) {
   if (!soundEnabled || audio?.state !== 'running' || !cues[cue]) return;
   const now = audio.currentTime;
+  if (cue === 'finished') {
+    [523.25, 659.25, 783.99, 1046.5].forEach((pitch, index) => {
+      playTone(effectsBus, pitch, now + index * 0.13, 0.45, 0.14, 'triangle');
+    });
+    [523.25, 659.25, 783.99, 1046.5].forEach(pitch => {
+      playTone(effectsBus, pitch, now + 0.68, 1.05, 0.055, 'triangle');
+    });
+    return;
+  }
   cues[cue].forEach((pitch, index) => {
-    const start = now + index * 0.095;
-    const tone = audio.createOscillator();
-    const volume = audio.createGain();
-    tone.type = 'triangle';
-    tone.frequency.value = pitch;
-    volume.gain.setValueAtTime(0, start);
-    volume.gain.linearRampToValueAtTime(0.09, start + 0.012);
-    volume.gain.exponentialRampToValueAtTime(0.001, start + 0.17);
-    tone.connect(volume);
-    volume.connect(audio.destination);
-    tone.start(start);
-    tone.stop(start + 0.18);
+    playTone(effectsBus, pitch, now + index * 0.095, 0.18, 0.09, 'triangle');
   });
 }
 async function toggleSound() {
   if (soundEnabled) {
     soundEnabled = false;
+    clearInterval(musicTimer);
     window.speechSynthesis?.cancel();
+    syncAudioLevels();
   } else {
     try {
-      audio ??= new AudioContext();
+      if (!audio) {
+        audio = new AudioContext();
+        effectsBus = audio.createGain();
+        musicBus = audio.createGain();
+        effectsBus.connect(audio.destination);
+        musicBus.connect(audio.destination);
+      }
       await audio.resume();
-      soundEnabled = audio.state === 'running';
-      playCue('pick');
+      if (audio.state !== 'running' || soundEnabled) return;
+      soundEnabled = true;
+      syncAudioLevels();
+      playCue(state?.phase === 'finished' ? 'finished' : 'pick');
+      playMusicPhrase();
+      musicTimer = setInterval(playMusicPhrase, 2600);
     } catch {
       error.textContent = 'Could not enable sound in this browser.';
     }
@@ -860,6 +921,7 @@ function narration(text, prompt = '') {
   if (voice) line.voice = voice;
   line.lang = voice?.lang ?? 'en-US';
   line.rate = 0.95;
+  line.volume = volumes.narrator / 100;
   return line;
 }
 
@@ -876,7 +938,7 @@ function showVoiceControls(parent) {
   button('Preview voice', () => {
     speech.cancel();
     speech.speak(narration(previewLine, 'You can mute anyone in real life'));
-  }, label);
+  }, label).disabled = !soundEnabled;
 }
 
 function fillVoicePicker(select) {
@@ -910,7 +972,7 @@ function playShuffle() {
   filter.Q.value = 0.65;
   source.buffer = buffer;
   source.connect(filter);
-  filter.connect(audio.destination);
+  filter.connect(effectsBus);
   source.start();
 }
 let revealSequence = 0;
@@ -986,7 +1048,9 @@ function update(result) {
   } else if (result.discards_left < state.discards_left) {
     written = '';
   }
-  if (result.host && state) {
+  if (result.phase === 'finished' && state?.phase !== 'finished') {
+    playCue('finished');
+  } else if (result.host && state) {
     if (result.phase === 'reveal' && result.entries.length > (state.phase === 'reveal' ? state.entries.length : 0)) {
       playCue('reveal');
     } else if (state.phase !== result.phase || state.round !== result.round) {
@@ -996,6 +1060,7 @@ function update(result) {
   const previous = state;
   snapshot = next;
   state = result;
+  syncAudioLevels();
   const focused = document.activeElement;
   const selection = focused?.id === 'write-in'
     ? [focused.selectionStart, focused.selectionEnd] : null;
@@ -1073,6 +1138,25 @@ function showSettings() {
   const panel = add('section', '');
   button(soundEnabled ? 'Mute sound' : 'Enable sound', toggleSound, panel);
   showVoiceControls(panel);
+  for (const [key, text] of volumeSettings) {
+    const label = add('label', '', panel);
+    label.className = 'volume-setting';
+    add('span', text, label);
+    const slider = add('input', '', label);
+    slider.type = 'range';
+    slider.min = 0;
+    slider.max = 100;
+    slider.value = volumes[key];
+    const value = add('span', volumes[key] + '%', label);
+    value.setAttribute('aria-hidden', 'true');
+    slider.oninput = () => {
+      volumes[key] = Number(slider.value);
+      value.textContent = slider.value + '%';
+      localStorage.setItem('plot-twist-volume-' + key, slider.value);
+      syncAudioLevels();
+    };
+  }
+  if (state && (!state.host || state.phase !== 'lobby')) return;
   for (const [key, text] of [
     ['raunchy', 'Raunchy prompts & chaos cards'],
     ['write_in_only', 'Write-in Only'],
@@ -1119,7 +1203,7 @@ function render() {
     };
     return;
   }
-  if (state.host && state.phase === 'lobby') showSettings();
+  showSettings();
   if (state.host && state.phase !== 'lobby') {
     const finished = state.phase === 'finished';
     button(finished ? 'Back to menu' : 'End Game', () => {
