@@ -317,6 +317,9 @@ CONNECTORS = [
     ", and the catch is that ",
 ]
 ROUNDS_PER_GAME = 5
+DISCARDS_PER_ROUND = 3
+WRITE_IN_CHANCE = 0.15
+WRITE_IN_LIMIT = 160
 rooms = {}
 lock = threading.Lock()
 
@@ -332,6 +335,8 @@ def view(room, token):
         players=[dict(name=p["name"], score=p["score"]) for p in players.values()],
         prompt=room["prompts"][room["round"] - 1] if room["round"] else "",
         total_rounds=len(room["prompts"]), hand=player["hand"] if player else [],
+        discards_left=DISCARDS_PER_ROUND - room["discards"].get(token, 0),
+        write_in_limit=WRITE_IN_LIMIT,
         connectors=CONNECTORS if player and phase == "pick" else [],
         submitted=len(room["plays"]), locked=token in room["plays"],
         voted=token in room["votes"], vote_count=len(room["votes"]),
@@ -345,12 +350,34 @@ def view(room, token):
     )
 
 
-def submit_play(room, token, card, connector):
+def draw_card(room, hand, *, allow_write_in=True):
+    if allow_write_in and random.random() < WRITE_IN_CHANCE:
+        return None
+    return random.choice([twist for twist in room["twists"] if twist not in hand])
+
+
+def deal_hand(room, *, allow_write_in=True):
+    hand = []
+    for _ in range(6):
+        hand.append(draw_card(room, hand, allow_write_in=allow_write_in))
+    return hand
+
+
+def submit_play(room, token, card, connector, written=""):
     players = room["players"]
     hand = players[token]["hand"]
-    twist = hand.pop(card)
-    hand.append(random.choice([item for item in room["twists"] if item not in hand and item != twist]))
-    room["plays"][token] = room["prompts"][room["round"] - 1] + CONNECTORS[connector] + twist + "."
+    twist = hand[card]
+    if twist is None:
+        if not isinstance(written, str):
+            raise ValueError("Enter a write-in.")
+        twist = " ".join(written.split())
+        if not 1 <= len(twist) <= WRITE_IN_LIMIT:
+            raise ValueError(f"Enter a write-in of 1 to {WRITE_IN_LIMIT} characters.")
+    replacement = draw_card(room, hand, allow_write_in=token not in room["bots"])
+    hand.pop(card)
+    hand.append(replacement)
+    line = room["prompts"][room["round"] - 1] + CONNECTORS[connector] + twist
+    room["plays"][token] = line if line.endswith((".", "!", "?")) else line + "."
     if len(room["plays"]) == len(players):
         room["entries"] = list(room["plays"].items())
         random.shuffle(room["entries"])
@@ -358,7 +385,7 @@ def submit_play(room, token, card, connector):
 
 
 def start_round(room):
-    room.update(phase="pick", round=room["round"] + 1, plays={}, votes={}, entries=[], shown=0)
+    room.update(phase="pick", round=room["round"] + 1, plays={}, votes={}, entries=[], shown=0, discards={})
     for bot in room["bots"]:
         hand = room["players"][bot]["hand"]
         submit_play(room, bot, random.randrange(len(hand)), random.randrange(len(CONNECTORS)))
@@ -370,7 +397,7 @@ def set_deck(room, raunchy):
     prompts = PROMPTS + RAUNCHY_PROMPTS if raunchy else PROMPTS
     room["prompts"] = random.sample(prompts, ROUNDS_PER_GAME)
     for player in room["players"].values():
-        player["hand"] = random.sample(room["twists"], 6)
+        player["hand"] = deal_hand(room)
 
 
 def change(data):
@@ -381,12 +408,12 @@ def change(data):
             code = secrets.token_hex(3).upper()
         token = secrets.token_urlsafe(24)
         room = rooms[code] = dict(host=token, players={}, phase="lobby", round=0,
-                           entries=[], plays={}, votes={}, shown=0, bots=[])
+                           entries=[], plays={}, votes={}, shown=0, bots=[], discards={})
         set_deck(room, data.get("raunchy", True) is True)
         if action == "solo":
             room["bots"] = [secrets.token_urlsafe(24) for _ in range(2)]
             for seat, name in zip([token, *room["bots"]], ["You", "Twist Bot 1", "Twist Bot 2"]):
-                room["players"][seat] = dict(name=name, score=0, hand=random.sample(room["twists"], 6))
+                room["players"][seat] = dict(name=name, score=0, hand=deal_hand(room, allow_write_in=seat == token))
             start_round(room)
         return dict(code=code, token=token)
     code = str(data.get("code", "")).strip().upper()
@@ -402,7 +429,7 @@ def change(data):
         if not 1 <= len(name) <= 20 or any(p["name"].casefold() == name.casefold() for p in players.values()):
             raise ValueError("Enter a unique nickname of up to 20 characters.")
         token = secrets.token_urlsafe(24)
-        players[token] = dict(name=name, score=0, hand=random.sample(room["twists"], 6))
+        players[token] = dict(name=name, score=0, hand=deal_hand(room))
         return dict(code=code, token=token)
     if token != room["host"] and token not in players:
         raise ValueError("Join the room first.")
@@ -441,12 +468,24 @@ def change(data):
                 room["shown"] += 1
         else:
             raise ValueError("Wait for the current phase to end.")
+    elif action == "discard" and phase == "pick" and token in players and token not in room["plays"]:
+        hand = players[token]["hand"]
+        card = data.get("card")
+        used = room["discards"].get(token, 0)
+        if data.get("round") != room["round"] or data.get("discards_left") != DISCARDS_PER_ROUND - used:
+            return view(room, token)
+        if used >= DISCARDS_PER_ROUND:
+            raise ValueError("You’ve used all three discards this round.")
+        if type(card) is not int or not 0 <= card < len(hand):
+            raise ValueError("Choose a chaos card to discard.")
+        hand[card] = draw_card(room, hand)
+        room["discards"][token] = used + 1
     elif action == "play" and phase == "pick" and token in players and token not in room["plays"]:
         hand = players[token]["hand"]
         card, connector = data.get("card"), data.get("connector")
         if type(card) is not int or not 0 <= card < len(hand) or type(connector) is not int or not 0 <= connector < len(CONNECTORS):
             raise ValueError("Choose a connector and a chaos card.")
-        submit_play(room, token, card, connector)
+        submit_play(room, token, card, connector, data.get("written", ""))
     elif action == "vote" and phase == "vote" and token in players and token not in room["votes"]:
         entry = data.get("entry")
         if type(entry) is not int or not 0 <= entry < len(room["entries"]):
@@ -632,11 +671,27 @@ button.option[aria-pressed=true] { background: var(--mint); border-color: var(--
 .winning-card blockquote { margin: 0; font-size: clamp(1.25rem, 4vw, 2rem); font-weight: 800; }
 .result-splash details { margin-top: 24px; }
 .result-splash summary { cursor: pointer; }
+.result-splash { position: relative; isolation: isolate; }
+.confetti { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; pointer-events: none; z-index: -1; }
+.confetti span {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  width: 8px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--color);
+  animation: confetti-fall var(--time) var(--delay) ease-out both;
+}
+@keyframes confetti-fall {
+  from { opacity: 0; transform: translate(0, -16px) rotate(0); }
+  12% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--drift), var(--fall)) rotate(var(--spin)); }
+}
+.write-in { display: block; margin: 10px 0; }
+.write-in input { width: 100%; }
 .final-splash {
-  background:
-    radial-gradient(circle, #ffc35d 2px, transparent 3px) 12px 8px / 53px 67px,
-    radial-gradient(circle, #e8a6ff 2px, transparent 3px) 30px 35px / 71px 79px,
-    radial-gradient(ellipse at top, #5b326b, #21152f 72%);
+  background: radial-gradient(ellipse at top, #5b326b, #21152f 72%);
   animation: winner-pop 500ms ease-out both;
 }
 .champion-name {
@@ -667,6 +722,7 @@ button.option[aria-pressed=true] { background: var(--mint); border-color: var(--
 }
 @media (prefers-reduced-motion: reduce) {
   .winning-card, .final-splash { animation: none; }
+  .confetti { display: none; }
 }
 </style>
 <main><h1>Plot Twist</h1><div id="game"></div><p id="error" role="alert"></p></main>
@@ -675,6 +731,7 @@ const game = document.querySelector('#game');
 const error = document.querySelector('#error');
 let session = JSON.parse(sessionStorage.getItem('plot-twist') || 'null');
 let state, snapshot, card, connector, busy = false, refreshing = false, actionGeneration = 0;
+let written = '';
 function add(tag, text, parent = game) {
   const node = document.createElement(tag);
   node.textContent = text;
@@ -706,6 +763,7 @@ async function request(action, fields = {}) {
     } else if (result.token) {
       settingsOpen = false;
       state = snapshot = card = connector = undefined;
+      written = '';
       stackedRound = stackedCount = 0;
       session = result;
       sessionStorage.setItem('plot-twist', JSON.stringify(session));
@@ -899,7 +957,12 @@ function continueReveal(previous, current) {
 function update(result) {
   const next = JSON.stringify(result);
   if (snapshot === next) return;
-  if (state?.round !== result.round) card = connector = undefined;
+  if (state?.round !== result.round) {
+    card = connector = undefined;
+    written = '';
+  } else if (result.discards_left < state.discards_left) {
+    written = '';
+  }
   if (result.host && state) {
     if (result.phase === 'reveal' && result.entries.length > (state.phase === 'reveal' ? state.entries.length : 0)) {
       playCue('reveal');
@@ -910,7 +973,15 @@ function update(result) {
   const previous = state;
   snapshot = next;
   state = result;
+  const focused = document.activeElement;
+  const selection = focused?.id === 'write-in'
+    ? [focused.selectionStart, focused.selectionEnd] : null;
   render();
+  if (selection) {
+    const input = document.getElementById('write-in');
+    input?.focus({preventScroll: true});
+    input?.setSelectionRange(...selection);
+  }
   continueReveal(previous, result);
 }
 async function refresh() {
@@ -1062,10 +1133,35 @@ function render() {
       return label[0].toUpperCase() + label.slice(1);
     });
     choices('Connector', connectorLabels, connector, index => connector = index);
-    choices('Chaos card', state.hand, card, index => card = index);
-    if (connector !== undefined && card !== undefined)
-      add('p', state.prompt + state.connectors[connector] + state.hand[card] + '.');
-    button('Lock in', () => request('play', {card, connector})).disabled = card === undefined || connector === undefined;
+    choices('Chaos card', state.hand.map(item => item ?? 'Write-in'), card, index => card = index);
+    const isWriteIn = state.hand[card] === null;
+    let input;
+    if (isWriteIn) {
+      const label = add('label', 'Write your own chaos card', game);
+      label.className = 'write-in';
+      input = add('input', '', label);
+      input.id = 'write-in';
+      input.maxLength = state.write_in_limit;
+      input.value = written;
+    }
+    const preview = add('p', '');
+    const lockIn = button('Lock in', () => request('play', {card, connector, written}));
+    const discard = button('Discard selected card (' + state.discards_left + ' left)', () => {
+      request('discard', {card, round:state.round, discards_left:state.discards_left});
+    });
+    discard.disabled = card === undefined || state.discards_left === 0;
+    function updatePreview() {
+      const twist = isWriteIn ? written.trim().replace(/\\s+/g, ' ') : state.hand[card];
+      const line = connector !== undefined && twist ? state.prompt + state.connectors[connector] + twist : '';
+      preview.hidden = !line;
+      preview.textContent = line && !/[.!?]$/.test(line) ? line + '.' : line;
+      lockIn.disabled = !line;
+    }
+    if (input) input.oninput = () => {
+      written = input.value;
+      updatePreview();
+    };
+    updatePreview();
     return;
   }
   if (state.phase === 'vote') add('p', state.vote_count + ' of ' + state.players.length + ' voted');
@@ -1109,6 +1205,24 @@ function resultSplash(label, heading) {
   splash.setAttribute('aria-live', 'polite');
   add('p', label, splash).className = 'result-label';
   add('h2', heading, splash).id = 'result-heading';
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const confetti = add('div', '', splash);
+    confetti.className = 'confetti';
+    confetti.setAttribute('aria-hidden', 'true');
+    const colors = ['#ffd76d', '#e8a6ff', '#ff88ab', '#89e5cf', '#8fcaff'];
+    const count = state.phase === 'finished' ? 60 : 30;
+    for (let i = 0; i < count; i++) {
+      const piece = add('span', '', confetti);
+      piece.style.setProperty('--x', Math.random() * 100 + '%');
+      piece.style.setProperty('--color', colors[i % colors.length]);
+      piece.style.setProperty('--time', 1700 + Math.random() * 1200 + 'ms');
+      piece.style.setProperty('--delay', Math.random() * 420 + 'ms');
+      piece.style.setProperty('--drift', Math.random() * 140 - 70 + 'px');
+      piece.style.setProperty('--fall', 210 + Math.random() * 280 + 'px');
+      piece.style.setProperty('--spin', Math.random() * 1080 - 540 + 'deg');
+    }
+    setTimeout(() => confetti.remove(), 3400);
+  }
   return splash;
 }
 
@@ -1208,12 +1322,6 @@ class Handler(BaseHTTPRequestHandler):
 
     def log_message(self, *args):
         pass
-
-
-if __name__ == "__main__":
-    print("Plot Twist with narrator voices: open http://localhost:8000", flush=True)
-    ThreadingHTTPServer(("0.0.0.0", 8000), Handler).serve_forever()
-
 
 
 if __name__ == "__main__":
