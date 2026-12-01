@@ -30,6 +30,16 @@ PROMPTS = [
     "You can make any line at the store disappear",
     "You can travel anywhere for the price of a vending-machine soda",
 ]
+PLAYER_PROMPTS = [
+    "You have to share a tiny apartment with {player} for a month",
+    "You and {player} are chosen to host a live game show",
+    "You have to let {player} pick your outfit for the rest of the week",
+    "You go on a road trip with {player} and a trunk full of mystery boxes",
+    "You and {player} inherit a restaurant that only opens at midnight",
+    "You're paired with {player} for a dance competition on live TV",
+    "You and {player} get a million dollars to throw one party",
+    "You have to escape a haunted hotel with {player}",
+]
 RAUNCHY_PROMPTS = [
     "You can flirt without ever embarrassing yourself",
     "Your ex pays you a dollar every time they think about you",
@@ -318,7 +328,7 @@ CONNECTORS = [
 ]
 ROUNDS_PER_GAME = 5
 DISCARDS_PER_ROUND = 3
-WRITE_IN_CHANCE = 0.25
+WRITE_IN_CHANCE = 0.50
 WRITE_IN_LIMIT = 160
 rooms = {}
 lock = threading.Lock()
@@ -335,6 +345,7 @@ def view(room, token):
         players=[dict(name=p["name"], score=p["score"]) for p in players.values()],
         prompt=room["prompts"][room["round"] - 1] if room["round"] else "",
         total_rounds=len(room["prompts"]), hand=player["hand"] if player else [],
+        write_in_only=room["write_in_only"],
         discards_left=DISCARDS_PER_ROUND - room["discards"].get(token, 0),
         write_in_limit=WRITE_IN_LIMIT,
         connectors=CONNECTORS if player and phase == "pick" else [],
@@ -357,6 +368,8 @@ def draw_card(room, hand, *, allow_write_in=True):
 
 
 def deal_hand(room, *, allow_write_in=True):
+    if room["write_in_only"] and allow_write_in:
+        return [None]
     hand = []
     for _ in range(6):
         hand.append(draw_card(room, hand, allow_write_in=allow_write_in))
@@ -373,9 +386,10 @@ def submit_play(room, token, card, connector, written=""):
         twist = " ".join(written.split())
         if not 1 <= len(twist) <= WRITE_IN_LIMIT:
             raise ValueError(f"Enter a write-in of 1 to {WRITE_IN_LIMIT} characters.")
-    replacement = draw_card(room, hand, allow_write_in=token not in room["bots"])
-    hand.pop(card)
-    hand.append(replacement)
+    if not room["write_in_only"] or token in room["bots"]:
+        replacement = draw_card(room, hand, allow_write_in=token not in room["bots"])
+        hand.pop(card)
+        hand.append(replacement)
     line = room["prompts"][room["round"] - 1] + CONNECTORS[connector] + twist
     room["plays"][token] = line if line.endswith((".", "!", "?")) else line + "."
     if len(room["plays"]) == len(players):
@@ -386,16 +400,24 @@ def submit_play(room, token, card, connector, written=""):
 
 def start_round(room):
     room.update(phase="pick", round=room["round"] + 1, plays={}, votes={}, entries=[], shown=0, discards={})
+    index = room["round"] - 1
+    if index == room["player_prompt_index"]:
+        # Solo bots can be named too. Skip the local seat called "You".
+        seats = room["bots"] or list(room["players"])
+        name = room["players"][random.choice(seats)]["name"]
+        room["prompts"][index] = random.choice(PLAYER_PROMPTS).format(player=name)
     for bot in room["bots"]:
         hand = room["players"][bot]["hand"]
         submit_play(room, bot, random.randrange(len(hand)), random.randrange(len(CONNECTORS)))
 
 
-def set_deck(room, raunchy):
+def set_deck(room, raunchy, write_in_only):
+    room["write_in_only"] = write_in_only
     room["raunchy"] = raunchy
     room["twists"] = TWISTS + RAUNCHY_TWISTS if raunchy else TWISTS
     prompts = PROMPTS + RAUNCHY_PROMPTS if raunchy else PROMPTS
     room["prompts"] = random.sample(prompts, ROUNDS_PER_GAME)
+    room["player_prompt_index"] = random.randrange(ROUNDS_PER_GAME)
     for player in room["players"].values():
         player["hand"] = deal_hand(room)
 
@@ -409,7 +431,7 @@ def change(data):
         token = secrets.token_urlsafe(24)
         room = rooms[code] = dict(host=token, players={}, phase="lobby", round=0,
                            entries=[], plays={}, votes={}, shown=0, bots=[], discards={})
-        set_deck(room, data.get("raunchy", True) is True)
+        set_deck(room, data.get("raunchy", True) is True, data.get("write_in_only") is True)
         if action == "solo":
             room["bots"] = [secrets.token_urlsafe(24) for _ in range(2)]
             for seat, name in zip([token, *room["bots"]], ["You", "Twist Bot 1", "Twist Bot 2"]):
@@ -441,9 +463,10 @@ def change(data):
             return dict(closed=True)
         if phase != "lobby":
             raise ValueError("Set the deck before starting a game.")
-        raunchy = data.get("raunchy") is True
-        if raunchy != room["raunchy"]:
-            set_deck(room, raunchy)
+        raunchy = data.get("raunchy", room["raunchy"]) is True
+        write_in_only = data.get("write_in_only", room["write_in_only"]) is True
+        if (raunchy, write_in_only) != (room["raunchy"], room["write_in_only"]):
+            set_deck(room, raunchy, write_in_only)
         return view(room, token)
     if action == "next" and token == room["host"]:
         if "shown" in data and (phase != "reveal" or data.get("round") != room["round"]
@@ -468,7 +491,7 @@ def change(data):
                 room["shown"] += 1
         else:
             raise ValueError("Wait for the current phase to end.")
-    elif action == "discard" and phase == "pick" and token in players and token not in room["plays"]:
+    elif action == "discard" and not room["write_in_only"] and phase == "pick" and token in players and token not in room["plays"]:
         hand = players[token]["hand"]
         card = data.get("card")
         used = room["discards"].get(token, 0)
@@ -1034,7 +1057,11 @@ function renderSubmissionStack(gathering = false) {
   stackedCount = state.submitted;
 }
 let settingsOpen = false;
-let raunchyPreference = localStorage.getItem('plot-twist-raunchy') !== 'false';
+const preferenceKeys = {raunchy: 'plot-twist-raunchy', write_in_only: 'plot-twist-write-in-only'};
+const gamePreferences = {
+  raunchy: localStorage.getItem(preferenceKeys.raunchy) !== 'false',
+  write_in_only: localStorage.getItem(preferenceKeys.write_in_only) === 'true',
+};
 function showSettings() {
   const toggle = button(settingsOpen ? 'Close settings' : 'Settings', () => {
     settingsOpen = !settingsOpen;
@@ -1046,18 +1073,22 @@ function showSettings() {
   const panel = add('section', '');
   button(soundEnabled ? 'Mute sound' : 'Enable sound', toggleSound, panel);
   showVoiceControls(panel);
-  const label = add('label', 'Raunchy prompts & chaos cards ', panel);
-  const option = add('input', '', label);
-  option.type = 'checkbox';
-  option.style.display = 'inline-block';
-  option.checked = state?.raunchy ?? raunchyPreference;
-  option.disabled = Boolean(state && state.phase !== 'lobby');
-  option.onchange = () => {
-    raunchyPreference = option.checked;
-    localStorage.setItem('plot-twist-raunchy', String(raunchyPreference));
-    if (state) request('deck', {raunchy: raunchyPreference}).then(() => render());
-  };
-  if (option.disabled) add('p', 'Set the deck before starting a game.', panel);
+  for (const [key, text] of [
+    ['raunchy', 'Raunchy prompts & chaos cards'],
+    ['write_in_only', 'Write-in Only'],
+  ]) {
+    const row = add('div', '', panel);
+    const label = add('label', text + ' ', row);
+    const option = add('input', '', label);
+    option.type = 'checkbox';
+    option.style.display = 'inline-block';
+    option.checked = state?.[key] ?? gamePreferences[key];
+    option.onchange = () => {
+      gamePreferences[key] = option.checked;
+      localStorage.setItem(preferenceKeys[key], String(option.checked));
+      if (state) request('deck', {[key]: option.checked}).then(render);
+    };
+  }
 }
 function render() {
   game.replaceChildren();
@@ -1070,8 +1101,8 @@ function render() {
     showSettings();
     const actions = add('div', '');
     actions.className = 'menu-actions';
-    button('Play Solo', () => request('solo', {raunchy: raunchyPreference}), actions);
-    button('Host Game', () => request('host', {raunchy: raunchyPreference}), actions);
+    button('Play Solo', () => request('solo', gamePreferences), actions);
+    button('Host Game', () => request('host', gamePreferences), actions);
     const form = add('form', '', game);
     form.className = 'join-fields';
     for (const label of ['Room code', 'Nickname']) {
@@ -1133,8 +1164,10 @@ function render() {
       return label[0].toUpperCase() + label.slice(1);
     });
     choices('Connector', connectorLabels, connector, index => connector = index);
-    choices('Chaos card', state.hand.map(item => item ?? 'Write-in'), card, index => card = index);
-    const isWriteIn = state.hand[card] === null;
+    const selectedCard = state.write_in_only ? 0 : card;
+    if (!state.write_in_only)
+      choices('Chaos card', state.hand.map(item => item ?? 'Write-in'), card, index => card = index);
+    const isWriteIn = state.hand[selectedCard] === null;
     let input;
     if (isWriteIn) {
       const label = add('label', 'Write your own chaos card', game);
@@ -1145,11 +1178,13 @@ function render() {
       input.value = written;
     }
     const preview = add('p', '');
-    const lockIn = button('Lock in', () => request('play', {card, connector, written}));
-    const discard = button('Discard selected card (' + state.discards_left + ' left)', () => {
-      request('discard', {card, round:state.round, discards_left:state.discards_left});
-    });
-    discard.disabled = card === undefined || state.discards_left === 0;
+    const lockIn = button('Lock in', () => request('play', {card:selectedCard, connector, written}));
+    if (!state.write_in_only) {
+      const discard = button('Discard selected card (' + state.discards_left + ' left)', () => {
+        request('discard', {card, round:state.round, discards_left:state.discards_left});
+      });
+      discard.disabled = card === undefined || state.discards_left === 0;
+    }
     function updatePreview() {
       const twist = isWriteIn ? written.trim().replace(/\\s+/g, ' ') : state.hand[card];
       const line = connector !== undefined && twist ? state.prompt + state.connectors[connector] + twist : '';
@@ -1273,7 +1308,7 @@ function renderFinalResults() {
     add('strong', player.name, row);
     add('span', player.score + (player.score === 1 ? ' point' : ' points'), row);
   });
-  if (state.solo) button('Play Solo Again', () => request('solo', {raunchy: raunchyPreference}));
+  if (state.solo) button('Play Solo Again', () => request('solo', gamePreferences));
 }
 render();
 refresh();
